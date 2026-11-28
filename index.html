@@ -150,6 +150,33 @@ input{font:inherit;user-select:text;-webkit-user-select:text}
 .sum-card .dayhead{font-size:20px}
 .sum-card .row{box-shadow:none;background:#f6f3ec;margin-top:6px}
 .sum-card .row .info b,.sum-card .row .sub{font-size:20px}
+/* Ajustes: lista de productos y pantalla de edición */
+.admin .item{background:#fff;border-radius:18px;padding:10px;display:flex;align-items:center;gap:12px;margin-bottom:10px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.admin .ph{width:64px;height:64px;border-radius:14px;background:#eee;display:flex;align-items:center;justify-content:center;font-size:34px;flex:none;overflow:hidden}
+.admin .ph img,.big-ph img{width:100%;height:100%;object-fit:cover}
+.admin .item .info{flex:1;min-width:0}
+.admin .item .info b{display:block;font-size:21px;line-height:1.15}
+.admin .item .info span{font-size:18px;color:#555}
+.admin .item .info .pr{font-weight:900;color:#222}
+.edit{background:#1f6f5c;color:#fff;border-radius:14px;padding:12px 14px;font-weight:800;font-size:18px;white-space:nowrap}
+.lbl{display:block;font-size:21px;font-weight:800;margin:22px 0 8px}
+.lbl small{font-weight:400;color:#666;font-size:17px}
+.admin .inp{width:100%;border:3px solid #cfcfcf;border-radius:14px;padding:14px;font-size:24px;background:#fff}
+.admin .inp:focus{border-color:#1f6f5c;outline:none}
+.price-row{display:flex;align-items:center;gap:8px}
+.price-row .so{font-size:30px;font-weight:900}
+.admin .price-row .inp{font-size:32px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:3px solid #cfcfcf;border-radius:999px;padding:10px 16px;font-size:19px;font-weight:700}
+.chip.on{background:#1f6f5c;border-color:#1f6f5c;color:#fff}
+.photo-row{display:flex;gap:12px;align-items:center}
+.big-ph{width:120px;height:120px;border-radius:18px;background:#eee;border:3px dashed #bbb;display:flex;align-items:center;justify-content:center;font-size:50px;flex:none;overflow:hidden}
+.photo-row .btns{display:flex;flex-direction:column;gap:8px;flex:1}
+.btn.big{padding:14px;font-size:19px;font-weight:800}
+.save-row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:26px}
+.save-row button{padding:18px;font-size:22px;font-weight:800;border-radius:16px}
+.pv-wrap{display:flex;justify-content:center}
+.pv-wrap .prod{width:190px}
 .boleta-img{width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.18);background:#fff}
 </style>
 </head>
@@ -166,29 +193,30 @@ const COLORS = ['#FFE08A','#B8E6C1','#BFD9FF','#FFC4C4','#E3C8FF','#FFD6A5','#C9
 const CATALOG_VERSION = 2;
 const CAT_EMOJI = {'Menú':'🍽️', 'Gaseosas':'🥤', 'Aguas':'💧', 'Rehidratantes y energizantes':'⚡', 'Abarrotes':'🛒'};
 const DEFAULT_PRODUCTS = [
-  // categoría, producto, tamaño, precio (S/), foto en img/
-  ['Menú', 'Menú del día', '', 12, 'menu'],
-  ['Gaseosas', 'Inca Kola vidrio', '1 L', 4.7, 'inca-vidrio-1l'],
-  ['Gaseosas', 'Coca Cola vidrio', '1 L', 4.7, 'coca-vidrio-1l'],
-  ['Gaseosas', 'Inca Kola vidrio', '1.5 L', 6.6, 'inca-vidrio-15l'],
-  ['Gaseosas', 'Coca Cola vidrio', '1.5 L', 6.6, 'coca-vidrio-15l'],
-  ['Gaseosas', 'Inca Kola descartable', '', 3.5, 'inca-descartable'],
-  ['Gaseosas', 'Coca Cola descartable', '', 3.5, 'coca-descartable'],
-  ['Gaseosas', 'Inca Kola retornable', '2.5 L', 7.6, 'inca-retornable'],
-  ['Gaseosas', 'Coca Cola retornable', '2.5 L', 7.6, 'coca-retornable'],
-  ['Aguas', 'Agua Cielo sin gas', '600 ml', 1.5, 'agua-cielo'],
-  ['Aguas', 'Agua Cielo chupón', '1 L', 2.5, 'agua-cielo'],
-  ['Aguas', 'Agua Cielo grande', '2.5 L', 3.5, 'agua-cielo'],
-  ['Aguas', 'Agua San Luis con gas', '600 ml', 2, 'san-luis-gas'],
-  ['Rehidratantes y energizantes', 'Sporade Tropical', '500 ml', 2.5, 'sporade-tropical'],
-  ['Rehidratantes y energizantes', 'Sporade', '1.5 L', 5.5, 'sporade'],
-  ['Rehidratantes y energizantes', 'Volt chico', '', 2.5, 'volt'],
-  ['Abarrotes', 'Huevo', '1 kg', 7.5, 'huevo'],
-  ['Abarrotes', 'Azúcar', '1 kg', 4.5, 'azucar'],
-  ['Abarrotes', 'Arroz', '1 kg', 3, 'arroz']
+  // categoría, producto, tamaño, precio (S/)
+  ['Menú', 'Menú del día', '', 12],
+  ['Gaseosas', 'Inca Kola vidrio', '1 L', 4.7],
+  ['Gaseosas', 'Coca Cola vidrio', '1 L', 4.7],
+  ['Gaseosas', 'Inca Kola vidrio', '1.5 L', 6.6],
+  ['Gaseosas', 'Coca Cola vidrio', '1.5 L', 6.6],
+  ['Gaseosas', 'Inca Kola descartable', '', 3.5],
+  ['Gaseosas', 'Coca Cola descartable', '', 3.5],
+  ['Gaseosas', 'Inca Kola retornable', '2.5 L', 7.6],
+  ['Gaseosas', 'Coca Cola retornable', '2.5 L', 7.6],
+  ['Aguas', 'Agua Cielo sin gas', '600 ml', 1.5],
+  ['Aguas', 'Agua Cielo chupón', '1 L', 2.5],
+  ['Aguas', 'Agua Cielo grande', '2.5 L', 3.5],
+  ['Aguas', 'Agua San Luis con gas', '600 ml', 2],
+  ['Rehidratantes y energizantes', 'Sporade Tropical', '500 ml', 2.5],
+  ['Rehidratantes y energizantes', 'Sporade', '1.5 L', 5.5],
+  ['Rehidratantes y energizantes', 'Volt chico', '', 2.5],
+  ['Abarrotes', 'Huevo', '1 kg', 7.5],
+  ['Abarrotes', 'Azúcar', '1 kg', 4.5],
+  ['Abarrotes', 'Arroz', '1 kg', 3]
 ];
-const defaultProducts = () => DEFAULT_PRODUCTS.map(([cat, name, pres, soles, img]) =>
-  ({id: uid(), cat, name, pres, price: Math.round(soles * 100), emoji: CAT_EMOJI[cat] || '📦', img: img ? 'img/' + img + '.jpg' : ''}));
+const catEmoji = cat => CAT_EMOJI[cat] || '📦';
+const defaultProducts = () => DEFAULT_PRODUCTS.map(([cat, name, pres, soles]) =>
+  ({id: uid(), cat, name, pres, price: Math.round(soles * 100), emoji: catEmoji(cat), img: ''}));
 const fullName = p => p.name + (p.pres ? ' ' + p.pres : '');
 
 const $ = s => document.querySelector(s);
@@ -225,6 +253,11 @@ function load() {
     d.products = defaultProducts(); d.catalog = CATALOG_VERSION;
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
   }
+  // Quita las fotos de internet que venían con la app (las tomadas con el celular se quedan).
+  if (d.products.some(p => p.img && p.img.startsWith('img/'))) {
+    d.products.forEach(p => { if (p.img && p.img.startsWith('img/')) p.img = ''; });
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+  }
   return d;
 }
 function save() {
@@ -255,6 +288,7 @@ function render() {
   if (view.name === 'boleta') { $('#app').innerHTML = renderBoleta(c); fillBoleta(c); return; }
   $('#app').innerHTML =
     view.name === 'summary'   ? renderSummary() :
+    view.name === 'prodedit'  ? renderProdEdit() :
     view.name === 'days'      ? renderDays(c) :
     view.name === 'customer'  ? renderCustomer(c) :
     view.name === 'account'   ? renderAccount(c) :
@@ -528,21 +562,16 @@ function renderAdmin() {
         <button class="btn red" onclick="deleteCustomer('${c.id}')">Borrar</button>
       </div>`).join('')}
 
-    <h2>🛒 Productos <span class="small">(foto · dibujo · nombre · tamaño · categoría · precio)</span></h2>
-    <input type="file" id="photoIn" accept="image/*" style="display:none" onchange="setPhoto(this.files[0])">
-    ${db.products.map((p, i) => `
-      <div class="card">
-        <button class="btn gray photo" onclick="pickPhoto('${p.id}')">${p.img ? `<img class="thumb" src="${p.img}" alt="">` : '📷<br><span class="small">Foto</span>'}</button>
-        ${p.img ? `<button class="btn red" onclick="removePhoto('${p.id}')">Quitar foto</button>` : ''}
-        <input class="emo" value="${esc(p.emoji)}" onchange="updProd('${p.id}','emoji',this.value)">
-        <input class="grow" value="${esc(p.name)}" onchange="updProd('${p.id}','name',this.value)">
-        <input class="price" placeholder="Tamaño" value="${esc(p.pres || '')}" onchange="updProd('${p.id}','pres',this.value)">
-        <input class="grow" placeholder="Categoría" value="${esc(p.cat || '')}" onchange="updProd('${p.id}','cat',this.value)">
-        <input class="price" inputmode="decimal" value="${(p.price / 100).toFixed(2)}" onchange="updProd('${p.id}','price',this.value)">
-        <button class="btn gray" onclick="moveProd(${i},-1)">↑</button>
-        <button class="btn red" onclick="deleteProd('${p.id}')">✕</button>
-      </div>`).join('')}
-    <button class="btn" onclick="addProd()">+ Agregar producto</button>
+    <h2>🛒 Productos</h2>
+    <button class="act part" onclick="editProd('new')">＋ Agregar producto nuevo</button>
+    ${productCats().map(cat => `
+      <h3 class="cat" style="margin:20px 0 10px">${esc(catEmoji(cat))} ${esc(cat)}</h3>
+      ${db.products.filter(p => (p.cat || 'Otros') === cat).map(p => `
+        <div class="item">
+          <div class="ph">${p.img ? `<img src="${p.img}" alt="">` : esc(p.emoji)}</div>
+          <div class="info"><b>${esc(p.name)}</b><span>${p.pres ? esc(p.pres) + ' · ' : ''}</span><span class="pr">${money(p.price)}</span></div>
+          <button class="edit" onclick="editProd('${p.id}')">✏️ Editar</button>
+        </div>`).join('')}`).join('')}
 
     <h2>🔒 Clave</h2>
     <div class="card"><span class="grow">Clave actual: ${db.pin === '1234' ? '1234 (la de fábrica, cámbiala)' : '••••'}</span><button class="btn" onclick="changePin()">Cambiar clave</button></div>
@@ -695,29 +724,100 @@ function deleteCustomer(id) {
     db.customers = db.customers.filter(x => x.id !== id); save(); render();
   });
 }
-function updProd(id, field, val) {
+/* ---------- Editar / agregar un producto (pantalla completa) ---------- */
+// "draft" es una copia del producto mientras se edita; solo se guarda al tocar "Guardar".
+let draft = null;
+const SIZES = ['600 ml', '1 L', '1.5 L', '2.5 L', '1 kg'];
+const jsq = s => esc(JSON.stringify(s));   // texto seguro dentro de onclick="..."
+function editProd(id) {
   const p = db.products.find(x => x.id === id);
-  if (field === 'price') { const c = Math.round(parseFloat(String(val).replace(',', '.')) * 100); if (c >= 0) p.price = c; }
-  else if (field === 'pres') p.pres = String(val).trim();
-  else if (String(val).trim()) p[field] = String(val).trim();
-  save(); render();
+  draft = p ? {...p, priceTxt: (p.price / 100).toFixed(2)}
+            : {id: null, name: '', pres: '', priceTxt: '', cat: productCats()[0] || 'Abarrotes', img: ''};
+  go('prodedit', {pid: id});
 }
-function moveProd(i, d) {
-  const j = i + d; if (j < 0) return;
-  [db.products[i], db.products[j]] = [db.products[j], db.products[i]]; save(); render();
+function draftPrice() {
+  const c = Math.round(parseFloat(String(draft.priceTxt).replace(',', '.')) * 100);
+  return isNaN(c) ? NaN : c;
 }
-function addProd() { db.products.push({id: uid(), emoji: '📦', name: 'Nuevo', price: 100}); save(); render(); scrollTo(0, document.body.scrollHeight); }
-function deleteProd(id) {
-  const p = db.products.find(x => x.id === id);
-  confirmBox(`¿Borrar el producto <b>${esc(p.emoji)} ${esc(p.name)}</b>?<br><small>Lo ya anotado no se borra.</small>`, () => {
-    db.products = db.products.filter(x => x.id !== id); save(); render();
+function previewHTML() {
+  const pr = draftPrice();
+  return `${pic(draft.img, catEmoji(draft.cat))}<span class="pn">${esc(draft.name.trim() || 'Nombre')}</span>
+    ${draft.pres ? `<span class="pres">${esc(draft.pres)}</span>` : ''}<span class="pp">${isNaN(pr) ? 'S/ —' : money(pr)}</span>`;
+}
+function updPreview() { const e = $('#pv'); if (e) e.innerHTML = previewHTML(); }
+function setDraft(k, v) { draft[k] = v; render(); }
+function askDraft(k, q) { const v = prompt(q, ''); if (v && v.trim()) setDraft(k, v.trim()); }
+function renderProdEdit() {
+  if (!draft) { view = {name: 'admin'}; return renderAdmin(); }
+  const sizes = [...new Set([...SIZES, ...db.products.map(p => p.pres), draft.pres].filter(Boolean))];
+  const cats = [...new Set([...Object.keys(CAT_EMOJI), ...productCats(), draft.cat].filter(Boolean))];
+  const chip = (on, label, js) => `<button class="chip ${on ? 'on' : ''}" onclick="${js}">${label}</button>`;
+  return `
+  <header class="top"><button class="back" onclick="history.back()" aria-label="Volver">←</button><h1>${draft.id ? 'Editar producto' : 'Producto nuevo'}</h1></header>
+  <main class="admin">
+    <input type="file" id="photoIn" accept="image/*" style="display:none" onchange="setPhoto(this.files[0])">
+    <span class="lbl" style="margin-top:4px">📷 Foto</span>
+    <div class="photo-row">
+      <div class="big-ph">${draft.img ? `<img src="${draft.img}" alt="">` : '📷'}</div>
+      <div class="btns">
+        <button class="btn big" onclick="pickPhoto()">Tomar o elegir foto</button>
+        ${draft.img ? `<button class="btn red big" onclick="setDraft('img','')">Quitar foto</button>` : ''}
+      </div>
+    </div>
+
+    <label class="lbl" for="fName">Nombre del producto</label>
+    <input id="fName" class="inp" value="${esc(draft.name)}" placeholder="Ej. Inca Kola vidrio" maxlength="40"
+      oninput="draft.name = this.value; updPreview()">
+
+    <span class="lbl">Tamaño <small>(toca uno)</small></span>
+    <div class="chips">
+      ${chip(!draft.pres, 'Ninguno', "setDraft('pres','')")}
+      ${sizes.map(s => chip(draft.pres === s, esc(s), `setDraft('pres',${jsq(s)})`)).join('')}
+      ${chip(false, '✏️ Otro', "askDraft('pres','Escribe el tamaño (ej. 750 ml)')")}
+    </div>
+
+    <label class="lbl" for="fPrice">Precio</label>
+    <div class="price-row"><span class="so">S/</span>
+      <input id="fPrice" class="inp" inputmode="decimal" value="${esc(draft.priceTxt)}" placeholder="0.00"
+        oninput="draft.priceTxt = this.value; updPreview()"></div>
+
+    <span class="lbl">Categoría <small>(toca una)</small></span>
+    <div class="chips">
+      ${cats.map(c => chip(draft.cat === c, esc(catEmoji(c) + ' ' + c), `setDraft('cat',${jsq(c)})`)).join('')}
+      ${chip(false, '＋ Nueva', "askDraft('cat','Nombre de la categoría nueva')")}
+    </div>
+
+    <span class="lbl">Así lo verá tu mamá:</span>
+    <div class="pv-wrap"><div class="prod" id="pv">${previewHTML()}</div></div>
+
+    <div class="save-row">
+      <button class="no" onclick="history.back()">Cancelar</button>
+      <button class="yes" onclick="saveDraft()">✅ Guardar</button>
+    </div>
+    ${draft.id ? `<button class="btn red" style="width:100%;margin-top:14px;padding:16px;font-size:20px" onclick="deleteDraft()">🗑️ Borrar este producto</button>` : ''}
+  </main>`;
+}
+function saveDraft() {
+  const name = draft.name.trim(), price = draftPrice();
+  if (!name) { toast('Falta el nombre del producto'); $('#fName').focus(); return; }
+  if (isNaN(price) || price < 0) { toast('Revisa el precio'); $('#fPrice').focus(); return; }
+  const data = {name, pres: draft.pres || '', price, cat: draft.cat || 'Otros', emoji: catEmoji(draft.cat), img: draft.img || ''};
+  const backup = JSON.stringify(db.products);
+  if (draft.id) Object.assign(db.products.find(x => x.id === draft.id), data);
+  else db.products.push({id: uid(), ...data});
+  if (!save()) { db.products = JSON.parse(backup); return; }
+  draft = null; toast('✅ Producto guardado'); history.back();
+}
+function deleteDraft() {
+  confirmBox(`¿Borrar el producto <b>${esc(draft.name)}</b>?<br><small>Lo ya anotado no se borra.</small>`, () => {
+    db.products = db.products.filter(x => x.id !== draft.id); save(); draft = null; history.back();
   });
 }
+
 /* Fotos: se recortan cuadradas y se achican para no llenar la memoria del teléfono */
-let photoFor = null;
-function pickPhoto(id) { photoFor = id; $('#photoIn').value = ''; $('#photoIn').click(); }
+function pickPhoto() { $('#photoIn').value = ''; $('#photoIn').click(); }
 function setPhoto(file) {
-  const p = db.products.find(x => x.id === photoFor);
+  const p = draft;
   if (!file || !p) return;
   const url = URL.createObjectURL(file), img = new Image();
   img.onload = () => {
@@ -727,16 +827,11 @@ function setPhoto(file) {
     const m = Math.min(img.width, img.height);
     ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
     URL.revokeObjectURL(url);
-    const old = p.img;
     p.img = cv.toDataURL('image/jpeg', 0.8);
-    if (save()) { render(); toast('📷 Foto puesta'); } else { p.img = old; }
+    render(); toast('📷 Foto lista: toca Guardar');
   };
   img.onerror = () => { URL.revokeObjectURL(url); toast('No se pudo leer esa imagen'); };
   img.src = url;
-}
-function removePhoto(id) {
-  const p = db.products.find(x => x.id === id);
-  delete p.img; save(); render();
 }
 function changePin() {
   keypad('Nueva clave (4 números)', {mask: true}, v => {
