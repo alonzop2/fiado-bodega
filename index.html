@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Fiado</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1f6f5c">
+<!-- iPhone: ícono y modo app al agregarla a la pantalla de inicio -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fiado">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;background:#f6f3ec;color:#222;font-size:20px;user-select:none;-webkit-user-select:none}
+button{font:inherit;border:none;cursor:pointer;color:inherit;background:none}
+input{font:inherit;user-select:text;-webkit-user-select:text}
+
+/* Encabezado */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 16px;background:#1f6f5c;color:#fff;min-height:80px}
+.top h1{margin:0;font-size:34px;flex:1;line-height:1.1}
+.gear{background:rgba(255,255,255,.15);width:56px;height:56px;border-radius:16px;font-size:28px}
+.back{background:rgba(0,0,0,.12);min-width:72px;height:60px;border-radius:18px;font-size:36px;font-weight:800}
+.top.cust{color:#222}
+
+/* Pantalla de nombres */
+.names{display:flex;flex-direction:column;gap:14px;padding:16px}
+.name-card{min-height:128px;border-radius:28px;padding:18px 24px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;box-shadow:0 4px 0 rgba(0,0,0,.13);text-align:left;transition:transform .1s}
+.name-card:active{transform:scale(.97)}
+.nm{font-size:42px;font-weight:800;line-height:1.1}
+.debt{font-size:23px;font-weight:700;margin-top:6px;color:#8a1c1c}
+.debt.zero{color:#2c6b3a}
+.empty{text-align:center;font-size:26px;color:#666;margin-top:60px;line-height:1.5}
+
+/* Pantalla de productos */
+.hint{text-align:center;font-size:25px;margin:14px 0 0;color:#555;font-weight:600}
+.pwrap{padding-bottom:140px}
+.cat{margin:22px 16px 0;font-size:26px;font-weight:800;color:#1f6f5c;border-bottom:3px solid #1f6f5c;padding-bottom:4px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
+.pres{background:#222;color:#fff;border-radius:10px;padding:2px 10px;font-size:20px;font-weight:800}
+.prod{background:#fff;border-radius:26px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 4px 0 rgba(0,0,0,.1);min-height:172px;transition:transform .1s,background .25s}
+.prod .em{font-size:66px;line-height:1.05}
+.prod .pimg{width:112px;height:112px;object-fit:cover;border-radius:18px;background:#fff}
+.row .pimg{width:60px;height:60px;object-fit:cover;border-radius:14px}
+.thumb{width:48px;height:48px;object-fit:cover;border-radius:10px;display:block}
+.btn.photo{padding:4px 8px;min-height:56px;min-width:64px}
+.pn{font-size:25px;font-weight:800;text-align:center;line-height:1.1}
+.pp{font-size:31px;font-weight:900;color:#222;background:#ffe08a;border-radius:14px;padding:2px 14px;margin-top:6px}
+
+/* Días de la semana */
+.sub-h{display:block;font-size:22px;font-weight:700;opacity:.85;margin-top:2px}
+.daylist{display:flex;flex-direction:column;gap:10px;padding:10px 16px 130px}
+.day-card{min-height:82px;border-radius:26px;background:#fff;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.13);text-align:left}
+.day-card:active{transform:scale(.97)}
+.day-card .dn{font-size:36px;font-weight:800;line-height:1.1}
+.day-card .dt{font-size:26px;font-weight:900;color:#8a1c1c}
+.day-card.today{background:#ffe08a;outline:4px solid #1f6f5c}
+.day-card .hoy{display:block;font-size:20px;font-weight:800;color:#1f6f5c}
+.day-card:disabled{opacity:.35}
+.weeknav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px 0}
+.weeknav button{background:#e5e5e5;border-radius:16px;padding:12px 14px;font-size:20px;font-weight:700;white-space:nowrap}
+.weeknav button:disabled{opacity:.3}
+.weeknav span{font-size:21px;font-weight:700;text-align:center;flex:1}
+.total-btn .sub-h{font-size:20px;text-align:left}
+.dayhead{display:flex;justify-content:space-between;gap:8px;font-size:23px;font-weight:800;color:#1f6f5c;margin:14px 4px 0;border-bottom:3px solid #1f6f5c;padding-bottom:4px}
+.paidtag{background:#2c6b3a;color:#fff;border-radius:8px;padding:0 8px;font-size:17px;margin-left:6px;vertical-align:middle}
+
+/* Calendario del mes */
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:12px}
+.cal .wd{text-align:center;font-weight:800;font-size:18px;color:#555}
+.cal button{background:#fff;border-radius:14px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.1);padding:4px 1px}
+.cal button b{font-size:27px}
+.cal button small{font-size:13px;font-weight:800;color:#8a1c1c}
+.cal button.has{background:#ffd6a5}
+.cal button.today{outline:3px solid #1f6f5c}
+.cal button:disabled{background:transparent;box-shadow:none;color:#999}
+.month-total{margin:0 12px;background:#1f6f5c;color:#fff;border-radius:20px;padding:14px;text-align:center;font-size:22px}
+.month-total b{display:block;font-size:38px}
+.names{padding-bottom:130px}
+.prod.flash{background:#bdf0c6;transform:scale(.94)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(rgba(246,243,236,0),#f6f3ec 35%)}
+.total-btn{width:100%;background:#1f6f5c;color:#fff;border-radius:26px;padding:20px 22px;font-size:27px;font-weight:800;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 0 #134638}
+.total-btn b{font-size:32px}
+
+/* Cuenta / total */
+.acc{padding:14px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.since{text-align:center;color:#555;font-size:21px;margin:4px 0}
+.row{background:#fff;border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.row .em{font-size:46px}
+.row .info{flex:1}
+.row .info b{display:block;font-size:25px}
+.row .info span{font-size:20px;color:#666}
+.row .sub{font-size:25px;font-weight:800}
+.minus{width:54px;height:54px;border-radius:16px;background:#f3d4d4;font-size:32px;font-weight:800;color:#8a1c1c}
+.row.paid{background:#e4f4e6}
+.big-total{background:#8a1c1c;color:#fff;border-radius:26px;padding:20px;text-align:center;margin-top:6px}
+.big-total small{display:block;font-size:22px;opacity:.9}
+.big-total b{font-size:52px}
+.big-total.ok{background:#2c6b3a}
+.act{width:100%;min-height:76px;border-radius:24px;font-size:26px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.act.pay{background:#2c6b3a;color:#fff}
+.act.part{background:#ffe08a}
+
+/* Ventanas emergentes */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal.show{display:flex}
+.box{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.box h2{margin:0 0 12px;font-size:28px;text-align:center}
+.box p{font-size:25px;text-align:center;margin:8px 0 18px}
+.kd{font-size:46px;font-weight:800;text-align:center;background:#f6f3ec;border-radius:18px;padding:12px;margin-bottom:12px;min-height:76px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.kp button{height:72px;border-radius:18px;background:#eee;font-size:34px;font-weight:700}
+.kp button:active{background:#ccc}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row2 button{height:72px;border-radius:20px;font-size:26px;font-weight:800}
+.no{background:#e5e5e5}
+.yes{background:#2c6b3a;color:#fff}
+
+/* Aviso inferior */
+#toast{position:fixed;left:14px;right:14px;bottom:110px;background:#222;color:#fff;border-radius:20px;padding:14px 16px;font-size:23px;display:flex;align-items:center;justify-content:space-between;gap:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.show{opacity:1;pointer-events:auto}
+#toast button{background:#ffe08a;color:#222;border-radius:14px;padding:12px 16px;font-weight:800;font-size:21px}
+
+/* Ajustes (solo para ti) */
+.admin{padding:14px 14px 60px}
+.admin h2{font-size:24px;margin:22px 0 10px}
+.admin .card{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin input{border:2px solid #ddd;border-radius:12px;padding:10px;font-size:20px;min-width:0}
+.admin .grow{flex:1}
+.admin .emo{width:64px;text-align:center;font-size:26px}
+.admin .price{width:100px}
+.btn{background:#1f6f5c;color:#fff;border-radius:12px;padding:11px 14px;font-weight:700;font-size:19px}
+.btn.gray{background:#e5e5e5;color:#222}
+.btn.red{background:#f3d4d4;color:#8a1c1c}
+.small{font-size:17px;color:#666}
+
+/* Resumen general y boleta */
+.sum-box{background:#8a1c1c;color:#fff;border-radius:22px;padding:16px;text-align:center;font-size:21px}
+.sum-box b{display:block;font-size:44px}
+.sum-card{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 3px 0 rgba(0,0,0,.08);border-left:12px solid #ccc}
+.sum-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sum-top .nm2{font-size:28px;font-weight:800}
+.sum-top .amt{font-size:28px;font-weight:900;color:#8a1c1c;white-space:nowrap}
+.sum-meta{font-size:18px;color:#666;margin:4px 0 8px}
+.sum-card details summary{font-size:20px;font-weight:700;color:#1f6f5c;padding:6px 0;cursor:pointer}
+.sum-card .dayhead{font-size:20px}
+.sum-card .row{box-shadow:none;background:#f6f3ec;margin-top:6px}
+.sum-card .row .info b,.sum-card .row .sub{font-size:20px}
+.boleta-img{width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.18);background:#fff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+const KEY = 'fiado-v1';
+const COLORS = ['#FFE08A','#B8E6C1','#BFD9FF','#FFC4C4','#E3C8FF','#FFD6A5','#C9F0F0','#F7C9E5'];
+// Lista de productos que vienen con la app. Si cambias esta lista, sube CATALOG_VERSION
+// para que el teléfono la cargue (ojo: reemplaza los productos editados en Ajustes).
+const CATALOG_VERSION = 2;
+const CAT_EMOJI = {'Menú':'🍽️', 'Gaseosas':'🥤', 'Aguas':'💧', 'Rehidratantes y energizantes':'⚡', 'Abarrotes':'🛒'};
+const DEFAULT_PRODUCTS = [
+  // categoría, producto, tamaño, precio (S/), foto en img/
+  ['Menú', 'Menú del día', '', 12, 'menu'],
+  ['Gaseosas', 'Inca Kola vidrio', '1 L', 4.7, 'inca-vidrio-1l'],
+  ['Gaseosas', 'Coca Cola vidrio', '1 L', 4.7, 'coca-vidrio-1l'],
+  ['Gaseosas', 'Inca Kola vidrio', '1.5 L', 6.6, 'inca-vidrio-15l'],
+  ['Gaseosas', 'Coca Cola vidrio', '1.5 L', 6.6, 'coca-vidrio-15l'],
+  ['Gaseosas', 'Inca Kola descartable', '', 3.5, 'inca-descartable'],
+  ['Gaseosas', 'Coca Cola descartable', '', 3.5, 'coca-descartable'],
+  ['Gaseosas', 'Inca Kola retornable', '2.5 L', 7.6, 'inca-retornable'],
+  ['Gaseosas', 'Coca Cola retornable', '2.5 L', 7.6, 'coca-retornable'],
+  ['Aguas', 'Agua Cielo sin gas', '600 ml', 1.5, 'agua-cielo'],
+  ['Aguas', 'Agua Cielo chupón', '1 L', 2.5, 'agua-cielo'],
+  ['Aguas', 'Agua Cielo grande', '2.5 L', 3.5, 'agua-cielo'],
+  ['Aguas', 'Agua San Luis con gas', '600 ml', 2, 'san-luis-gas'],
+  ['Rehidratantes y energizantes', 'Sporade Tropical', '500 ml', 2.5, 'sporade-tropical'],
+  ['Rehidratantes y energizantes', 'Sporade', '1.5 L', 5.5, 'sporade'],
+  ['Rehidratantes y energizantes', 'Volt chico', '', 2.5, 'volt'],
+  ['Abarrotes', 'Huevo', '1 kg', 7.5, 'huevo'],
+  ['Abarrotes', 'Azúcar', '1 kg', 4.5, 'azucar'],
+  ['Abarrotes', 'Arroz', '1 kg', 3, 'arroz']
+];
+const defaultProducts = () => DEFAULT_PRODUCTS.map(([cat, name, pres, soles, img]) =>
+  ({id: uid(), cat, name, pres, price: Math.round(soles * 100), emoji: CAT_EMOJI[cat] || '📦', img: img ? 'img/' + img + '.jpg' : ''}));
+const fullName = p => p.name + (p.pres ? ' ' + p.pres : '');
+
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const money = c => 'S/ ' + (c / 100).toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fdate = ts => new Date(ts).toLocaleDateString('es-PE', {day:'numeric', month:'short'});
+
+/* Fechas: cada cosa anotada guarda su día como '2026-11-24' */
+const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const pad2 = n => String(n).padStart(2, '0');
+const dkey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayKey = () => dkey(new Date());
+const itemDay = i => i.day || dkey(new Date(i.ts));
+const dayName = k => { const d = fromKey(k); return DAYS[d.getDay()] + ' ' + d.getDate(); };
+const dayLong = k => { const d = fromKey(k); return DAYS[d.getDay()] + ' ' + d.getDate() + ' de ' + MONTHS[d.getMonth()]; };
+const sumOf = items => items.reduce((s, i) => s + i.price, 0);
+// Lunes a sábado de la semana actual (offset 0), la anterior (-1), etc.
+function weekDays(offset) {
+  const t = new Date();
+  const mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() + 6) % 7 + offset * 7);
+  return [0, 1, 2, 3, 4, 5].map(i => dkey(new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i)));
+}
+
+let db = load();
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!d || !d.customers) d = {customers: [], history: [], pin: '1234'};
+  // Carga la lista de productos nueva (los clientes y lo que deben no se tocan).
+  if ((d.catalog || 0) < CATALOG_VERSION) {
+    d.products = defaultProducts(); d.catalog = CATALOG_VERSION;
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+  }
+  return d;
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch (e) { toast('⚠️ Memoria llena: borra algunas fotos'); return false; }
+}
+// Muestra la foto del producto si tiene; si no, su dibujo (emoji).
+const pic = (img, emoji, cls = 'pimg') => img ? `<img class="${cls}" src="${img}" alt="">` : `<span class="em">${esc(emoji)}</span>`;
+const prodImg = pid => { const p = db.products.find(x => x.id === pid); return p && p.img; };
+const getC = id => db.customers.find(c => c.id === id);
+const sumItems = c => c.items.reduce((s, i) => s + i.price, 0);
+const sumPaid = c => c.payments.reduce((s, p) => s + p.amount, 0);
+const balance = c => sumItems(c) - sumPaid(c);
+
+/* ---------- Navegación (el botón "atrás" del teléfono funciona) ---------- */
+let view = {name: 'home'};
+function go(name, extra = {}) {
+  view = {name, ...extra};
+  history.pushState(view, '');
+  render(); scrollTo(0, 0);
+}
+addEventListener('popstate', e => { closeModal(); view = e.state || {name: 'home'}; render(); });
+history.replaceState(view, '');
+
+function render() {
+  const c = view.id ? getC(view.id) : null;
+  if (['days', 'customer', 'account', 'boleta'].includes(view.name) && !c) view = {name: 'home'};
+  if (view.name === 'boleta') { $('#app').innerHTML = renderBoleta(c); fillBoleta(c); return; }
+  $('#app').innerHTML =
+    view.name === 'summary'   ? renderSummary() :
+    view.name === 'days'      ? renderDays(c) :
+    view.name === 'customer'  ? renderCustomer(c) :
+    view.name === 'account'   ? renderAccount(c) :
+    view.name === 'month'     ? renderMonth() :
+    view.name === 'daydetail' ? renderDayDetail() :
+    view.name === 'admin'     ? renderAdmin() : renderHome();
+}
+
+/* ---------- Pantalla 1: nombres ---------- */
+function renderHome() {
+  const list = [...db.customers].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  return `
+  <header class="top"><h1>🏪 Fiado</h1><button class="gear" onclick="askPin()" aria-label="Ajustes">⚙️</button></header>
+  <main class="names">
+    ${list.length ? list.map(c => { const b = balance(c); return `
+      <button class="name-card" style="background:${c.color}" onclick="go('days',{id:'${c.id}',wk:0})">
+        <span class="nm">${esc(c.name)}</span>
+        <span class="debt ${b > 0 ? '' : 'zero'}">${b > 0 ? 'Debe ' + money(b) : 'No debe nada'}</span>
+      </button>`; }).join('')
+    : `<p class="empty">Todavía no hay nombres.<br>Toca ⚙️ para agregarlos.</p>`}
+  </main>
+  <footer class="bar">
+    <button class="total-btn" onclick="go('month',{})">📅 Ver por fechas <b>›</b></button>
+  </footer>`;
+}
+
+/* ---------- Pantalla 2: elegir el día (lunes a sábado) ---------- */
+function renderDays(c) {
+  const wk = view.wk || 0, days = weekDays(wk), today = todayKey();
+  const f = fromKey(days[0]), l = fromKey(days[5]);
+  const label = `Del ${f.getDate()}${f.getMonth() !== l.getMonth() ? ' de ' + MONTHS[f.getMonth()] : ''} al ${l.getDate()} de ${MONTHS[l.getMonth()]}`;
+  return `
+  <header class="top cust" style="background:${c.color}">
+    <button class="back" onclick="history.back()" aria-label="Volver">←</button>
+    <h1>${esc(c.name)}<span class="sub-h">¿Qué día?</span></h1>
+  </header>
+  <div class="weeknav">
+    <button onclick="setWeek(-1)">◀ Antes</button><span>${label}</span>
+    <button onclick="setWeek(1)" ${wk >= 0 ? 'disabled' : ''}>Después ▶</button>
+  </div>
+  <main class="daylist">
+    ${days.map(k => { const tot = sumOf(c.items.filter(i => itemDay(i) === k)); return `
+      <button class="day-card ${k === today ? 'today' : ''}" ${k > today ? 'disabled' : ''} onclick="go('customer',{id:'${c.id}',day:'${k}'})">
+        <span class="dn">${dayName(k)}${k === today ? '<span class="hoy">HOY</span>' : ''}</span>
+        <span class="dt">${tot ? money(tot) : ''}</span>
+      </button>`; }).join('')}
+  </main>
+  <footer class="bar">
+    <button class="total-btn" onclick="go('account',{id:'${c.id}'})">🧾 Ver cuenta <b>${money(Math.max(balance(c), 0))}</b></button>
+  </footer>`;
+}
+function setWeek(d) { view.wk = Math.min(0, (view.wk || 0) + d); history.replaceState(view, ''); render(); }
+
+/* ---------- Pantalla 3: productos del cliente para ese día ---------- */
+function renderCustomer(c) {
+  const day = view.day || todayKey();
+  return `
+  <header class="top cust" style="background:${c.color}">
+    <button class="back" onclick="history.back()" aria-label="Volver">←</button>
+    <h1>${esc(c.name)}<span class="sub-h">📅 ${dayName(day)}${day === todayKey() ? ' (hoy)' : ''}</span></h1>
+  </header>
+  <p class="hint">👇 Toca lo que se lleva</p>
+  <main class="pwrap">
+    ${productCats().map(cat => `
+      <h3 class="cat">${esc(CAT_EMOJI[cat] || '📦')} ${esc(cat)}</h3>
+      <div class="products">
+        ${db.products.filter(p => (p.cat || 'Otros') === cat).map(p => `
+          <button class="prod" onclick="addItem('${c.id}','${p.id}',this)">
+            ${pic(p.img, p.emoji)}<span class="pn">${esc(p.name)}</span>
+            ${p.pres ? `<span class="pres">${esc(p.pres)}</span>` : ''}<span class="pp">${money(p.price)}</span>
+          </button>`).join('')}
+      </div>`).join('')}
+    <h3 class="cat">✏️ Otra cosa</h3>
+    <div class="products">
+      <button class="prod" onclick="addOther('${c.id}')">
+        <span class="em">✏️</span><span class="pn">Otra cosa</span><span class="pp">poner precio</span>
+      </button>
+    </div>
+  </main>
+  <footer class="bar">
+    <button class="total-btn" onclick="go('account',{id:'${c.id}'})">
+      <span>🧾 Ver cuenta<span class="sub-h" id="dayTot">${dayTotText(c)}</span></span><b id="bal">${money(balance(c))}</b>
+    </button>
+  </footer>`;
+}
+function dayTotText(c) {
+  const day = view.day || todayKey();
+  return dayName(day) + ': ' + money(sumOf(c.items.filter(i => itemDay(i) === day)));
+}
+
+function addItem(cid, pid, btn) {
+  const c = getC(cid), p = db.products.find(x => x.id === pid);
+  pushItem(c, {pid: p.id, name: fullName(p), emoji: p.emoji, price: p.price}, btn);
+}
+// Categorías en el orden en que aparecen en la lista de productos.
+function productCats() {
+  const cats = [];
+  db.products.forEach(p => { const k = p.cat || 'Otros'; if (!cats.includes(k)) cats.push(k); });
+  return cats;
+}
+function addOther(cid) {
+  keypad('¿Cuánto cuesta?', {dot: true, prefix: 'S/ '}, v => {
+    const cents = Math.round(parseFloat(v) * 100);
+    if (cents > 0) pushItem(getC(cid), {name: 'Otra cosa', emoji: '✏️', price: cents});
+  });
+}
+function pushItem(c, data, btn) {
+  const day = view.day || todayKey();
+  const ts = day === todayKey() ? Date.now() : fromKey(day).getTime() + 12 * 3600e3;
+  const it = {id: uid(), ts, day, ...data};
+  c.items.push(it); save();
+  if (navigator.vibrate) navigator.vibrate(40);
+  if (btn) { btn.classList.add('flash'); setTimeout(() => btn.classList.remove('flash'), 350); }
+  updBal(c);
+  toast(`${esc(it.emoji)} ${esc(it.name)} anotado`, () => {
+    c.items = c.items.filter(x => x.id !== it.id); save(); updBal(c);
+  });
+}
+function updBal(c) {
+  const e = $('#bal'); if (e) e.textContent = money(balance(c));
+  const d = $('#dayTot'); if (d) d.textContent = dayTotText(c);
+}
+
+/* ---------- Pantalla 4: la cuenta, separada por días ---------- */
+function groupItems(items) {
+  const g = {};
+  items.forEach(i => {
+    const k = i.name + '|' + i.price;
+    g[k] = g[k] || {key: k, pid: i.pid, name: i.name, emoji: i.emoji, price: i.price, n: 0};
+    g[k].n++;
+  });
+  return Object.values(g);
+}
+function renderAccount(c) {
+  const b = balance(c), paid = sumPaid(c);
+  const days = [...new Set(c.items.map(itemDay))].sort();
+  return `
+  <header class="top cust" style="background:${c.color}">
+    <button class="back" onclick="history.back()" aria-label="Volver">←</button><h1>Cuenta de ${esc(c.name)}</h1>
+  </header>
+  <main class="acc">
+    ${days.length ? days.map(d => { const its = c.items.filter(i => itemDay(i) === d); return `
+      <div class="dayhead"><span>📅 ${dayLong(d)}</span><span>${money(sumOf(its))}</span></div>
+      ${groupItems(its).map(g => itemRow(g,
+        `<button class="minus" data-key="${esc(d + '|' + g.key)}" onclick="removeOne('${c.id}',this.dataset.key)" aria-label="Quitar uno">−</button>`)).join('')}`; }).join('')
+    : `<p class="empty">No tiene nada anotado 👍</p>`}
+    ${paid > 0 ? `<div class="row paid"><span class="em">💵</span><div class="info"><b>Ya pagó una parte</b></div><span class="sub">− ${money(paid)}</span></div>` : ''}
+    <div class="big-total ${b > 0 ? '' : 'ok'}"><small>${b > 0 ? 'TOTAL QUE DEBE' : 'NO DEBE NADA'}</small><b>${money(Math.max(b, 0))}</b></div>
+    ${b > 0 ? `
+      <button class="act pay" onclick="payAll('${c.id}')">✅ Pagó todo</button>
+      <button class="act part" onclick="payPart('${c.id}')">💵 Pagó una parte</button>` : ''}
+  </main>`;
+}
+function itemRow(g, extra = '') {
+  return `
+      <div class="row">
+        ${pic(prodImg(g.pid), g.emoji)}
+        <div class="info"><b>${esc(g.name)}</b><span>${g.n} × ${money(g.price)}</span></div>
+        <span class="sub">${money(g.n * g.price)}</span>${extra}
+      </div>`;
+}
+
+/* ---------- Consultar por fechas: calendario del mes ---------- */
+// Todo lo fiado: lo que se debe y lo que ya se pagó.
+function allEntries() {
+  const out = [];
+  db.customers.forEach(c => c.items.forEach(i => out.push({cname: c.name, i, paid: false})));
+  db.history.forEach(h => h.items.forEach(i => out.push({cname: h.name, i, paid: true})));
+  return out;
+}
+function renderMonth() {
+  const ym = view.ym || todayKey().slice(0, 7), [y, m] = ym.split('-').map(Number);
+  const today = todayKey(), byDay = {};
+  allEntries().forEach(e => { const d = itemDay(e.i); if (d.startsWith(ym)) byDay[d] = (byDay[d] || 0) + e.i.price; });
+  const monthTot = Object.values(byDay).reduce((a, b) => a + b, 0);
+  const cells = [], lead = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  for (let i = 0; i < lead && lead < 6; i++) cells.push('<span></span>');
+  for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+    const k = `${ym}-${pad2(d)}`;
+    if (fromKey(k).getDay() === 0) continue; // sin domingos
+    const t = byDay[k] || 0;
+    cells.push(`<button class="${t ? 'has' : ''} ${k === today ? 'today' : ''}" ${t ? '' : 'disabled'} onclick="go('daydetail',{day:'${k}'})"><b>${d}</b><small>${t ? (t / 100).toFixed(2) : ''}</small></button>`);
+  }
+  return `
+  <header class="top"><button class="back" onclick="history.back()" aria-label="Volver">←</button><h1>📅 Por fechas</h1></header>
+  <div class="weeknav">
+    <button onclick="setMonth(-1)">◀</button><span style="font-size:28px">${MONTHS[m - 1]} ${y}</span>
+    <button onclick="setMonth(1)" ${ym >= today.slice(0, 7) ? 'disabled' : ''}>▶</button>
+  </div>
+  <div class="cal">
+    ${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map(w => `<span class="wd">${w}</span>`).join('')}
+    ${cells.join('')}
+  </div>
+  <div class="month-total">Fiado en ${MONTHS[m - 1]}<b>${money(monthTot)}</b></div>
+  <p class="since">Toca un día para ver quién se llevó qué.</p>`;
+}
+function setMonth(d) {
+  const [y, m] = (view.ym || todayKey().slice(0, 7)).split('-').map(Number);
+  const k = dkey(new Date(y, m - 1 + d, 1)).slice(0, 7);
+  if (k > todayKey().slice(0, 7)) return;
+  view.ym = k; history.replaceState(view, ''); render();
+}
+function renderDayDetail() {
+  const k = view.day, people = {};
+  allEntries().filter(e => itemDay(e.i) === k).forEach(e => {
+    const key = e.cname + (e.paid ? '|pagado' : '');
+    (people[key] = people[key] || {name: e.cname, paid: e.paid, items: []}).items.push(e.i);
+  });
+  const list = Object.values(people).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  const total = list.reduce((s, p) => s + sumOf(p.items), 0);
+  return `
+  <header class="top"><button class="back" onclick="history.back()" aria-label="Volver">←</button><h1>${dayLong(k)}</h1></header>
+  <main class="acc">
+    ${list.map(p => `
+      <div class="dayhead"><span>👤 ${esc(p.name)}${p.paid ? '<span class="paidtag">ya pagó</span>' : ''}</span><span>${money(sumOf(p.items))}</span></div>
+      ${groupItems(p.items).map(g => itemRow(g)).join('')}`).join('') || '<p class="empty">Nadie llevó fiado este día.</p>'}
+    <div class="month-total" style="margin:10px 0 0">Fiado este día<b>${money(total)}</b></div>
+  </main>`;
+}
+
+function removeOne(cid, key) {
+  const c = getC(cid);
+  const idx = c.items.map(i => itemDay(i) + '|' + i.name + '|' + i.price).lastIndexOf(key);
+  if (idx < 0) return;
+  const it = c.items[idx];
+  confirmBox(`¿Quitar un(a) <b>${esc(it.emoji)} ${esc(it.name)}</b>?`, () => {
+    c.items.splice(idx, 1); save(); render();
+  });
+}
+function payAll(cid) {
+  const c = getC(cid);
+  confirmBox(`¿<b>${esc(c.name)}</b> pagó todo?<br><b>${money(balance(c))}</b>`, () => settle(c));
+}
+function settle(c) {
+  db.history.unshift({id: uid(), name: c.name, items: c.items, payments: c.payments, total: sumItems(c), paidAt: Date.now()});
+  db.history = db.history.slice(0, 300);
+  c.items = []; c.payments = []; save(); render();
+  toast('✅ Cuenta pagada');
+}
+function payPart(cid) {
+  const c = getC(cid);
+  keypad('¿Cuánto pagó?', {dot: true, prefix: 'S/ '}, v => {
+    const cents = Math.round(parseFloat(v) * 100);
+    if (!(cents > 0)) return;
+    if (cents >= balance(c)) { settle(c); return; }
+    c.payments.push({amount: cents, ts: Date.now()}); save(); render();
+    toast(`💵 Pagó ${money(cents)}`);
+  });
+}
+
+/* ---------- Ajustes (con clave, solo para ti) ---------- */
+function askPin() {
+  keypad('Clave de ajustes', {mask: true}, v => { if (v === db.pin) go('admin'); else toast('Clave incorrecta'); });
+}
+function renderAdmin() {
+  return `
+  <header class="top"><button class="back" onclick="history.back()">←</button><h1>Ajustes</h1></header>
+  <main class="admin">
+    <button class="act pay" style="margin-top:6px" onclick="go('summary',{})">📋 Resumen general y boletas</button>
+
+    <h2>🏪 Nombre de la bodega <span class="small">(sale en la boleta)</span></h2>
+    <div class="card"><input class="grow" value="${esc(db.shopName || '')}" placeholder="Ej. Bodega Rosita" maxlength="30"
+      onchange="db.shopName = this.value.trim(); save(); toast('🏪 Nombre guardado')"></div>
+
+    <h2>👤 Nombres</h2>
+    <div class="card"><input id="newName" class="grow" placeholder="Nombre (ej. Rosa)" maxlength="18"><button class="btn" onclick="addCustomer()">Agregar</button></div>
+    ${db.customers.map(c => `
+      <div class="card" style="border-left:12px solid ${c.color}">
+        <span class="grow"><b>${esc(c.name)}</b> <span class="small">${balance(c) > 0 ? 'debe ' + money(balance(c)) : ''}</span></span>
+        <button class="btn gray" onclick="renameCustomer('${c.id}')">Cambiar</button>
+        <button class="btn red" onclick="deleteCustomer('${c.id}')">Borrar</button>
+      </div>`).join('')}
+
+    <h2>🛒 Productos <span class="small">(foto · dibujo · nombre · tamaño · categoría · precio)</span></h2>
+    <input type="file" id="photoIn" accept="image/*" style="display:none" onchange="setPhoto(this.files[0])">
+    ${db.products.map((p, i) => `
+      <div class="card">
+        <button class="btn gray photo" onclick="pickPhoto('${p.id}')">${p.img ? `<img class="thumb" src="${p.img}" alt="">` : '📷<br><span class="small">Foto</span>'}</button>
+        ${p.img ? `<button class="btn red" onclick="removePhoto('${p.id}')">Quitar foto</button>` : ''}
+        <input class="emo" value="${esc(p.emoji)}" onchange="updProd('${p.id}','emoji',this.value)">
+        <input class="grow" value="${esc(p.name)}" onchange="updProd('${p.id}','name',this.value)">
+        <input class="price" placeholder="Tamaño" value="${esc(p.pres || '')}" onchange="updProd('${p.id}','pres',this.value)">
+        <input class="grow" placeholder="Categoría" value="${esc(p.cat || '')}" onchange="updProd('${p.id}','cat',this.value)">
+        <input class="price" inputmode="decimal" value="${(p.price / 100).toFixed(2)}" onchange="updProd('${p.id}','price',this.value)">
+        <button class="btn gray" onclick="moveProd(${i},-1)">↑</button>
+        <button class="btn red" onclick="deleteProd('${p.id}')">✕</button>
+      </div>`).join('')}
+    <button class="btn" onclick="addProd()">+ Agregar producto</button>
+
+    <h2>🔒 Clave</h2>
+    <div class="card"><span class="grow">Clave actual: ${db.pin === '1234' ? '1234 (la de fábrica, cámbiala)' : '••••'}</span><button class="btn" onclick="changePin()">Cambiar clave</button></div>
+
+    <h2>💾 Copia de seguridad</h2>
+    <div class="card">
+      <span class="grow small">Los datos viven solo en este teléfono. Descarga una copia de vez en cuando.</span>
+      <button class="btn" onclick="exportData()">Descargar copia</button>
+      <button class="btn gray" onclick="$('#imp').click()">Cargar copia</button>
+      <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importData(this.files[0])">
+    </div>
+
+    <h2>📒 Cuentas ya pagadas</h2>
+    ${db.history.length ? db.history.slice(0, 40).map(h => `
+      <div class="card"><span class="grow">${fdate(h.paidAt)} · <b>${esc(h.name)}</b></span><b>${money(h.total)}</b></div>`).join('')
+    : '<p class="small">Todavía no hay pagos.</p>'}
+  </main>`;
+}
+/* ---------- Resumen general (solo para ti, desde Ajustes) ---------- */
+function renderSummary() {
+  const debtors = db.customers.filter(c => balance(c) > 0).sort((a, b) => balance(b) - balance(a));
+  const clear = db.customers.filter(c => balance(c) <= 0).map(c => c.name).sort((a, b) => a.localeCompare(b, 'es'));
+  const total = debtors.reduce((s, c) => s + balance(c), 0);
+  const short = k => { const d = fromKey(k); return DAYS[d.getDay()].slice(0, 3).toLowerCase() + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0, 3); };
+  return `
+  <header class="top"><button class="back" onclick="history.back()" aria-label="Volver">←</button><h1>📋 Resumen general</h1></header>
+  <main class="acc">
+    <div class="sum-box">Te deben en total<b>${money(total)}</b>${debtors.length} ${debtors.length === 1 ? 'persona' : 'personas'}</div>
+    ${debtors.map(c => {
+      const days = [...new Set(c.items.map(itemDay))].sort(), paid = sumPaid(c);
+      return `
+      <div class="sum-card" style="border-left-color:${c.color}">
+        <div class="sum-top"><span class="nm2">${esc(c.name)}</span><span class="amt">${money(balance(c))}</span></div>
+        <div class="sum-meta">Desde ${short(days[0])} · último ${short(days[days.length - 1])} · ${c.items.length} ${c.items.length === 1 ? 'cosa' : 'cosas'}${paid ? ` · ya pagó ${money(paid)}` : ''}</div>
+        <details><summary>Ver detalle</summary>
+          ${days.map(d => { const its = c.items.filter(i => itemDay(i) === d); return `
+            <div class="dayhead"><span>📅 ${dayLong(d)}</span><span>${money(sumOf(its))}</span></div>
+            ${groupItems(its).map(g => itemRow(g)).join('')}`; }).join('')}
+        </details>
+        <button class="btn" style="width:100%;margin-top:8px;font-size:21px;padding:14px" onclick="go('boleta',{id:'${c.id}'})">🧾 Boleta para WhatsApp</button>
+      </div>`; }).join('') || '<p class="empty">Nadie debe nada 🎉</p>'}
+    ${clear.length ? `<p class="since">✅ Al día: ${clear.map(esc).join(', ')}</p>` : ''}
+  </main>`;
+}
+
+/* ---------- Boleta en imagen para mandar por WhatsApp ---------- */
+let boletaBlob = null, boletaURL = null;
+const boletaFile = c => 'cuenta-' + c.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-') + '-' + todayKey() + '.png';
+function renderBoleta(c) {
+  return `
+  <header class="top"><button class="back" onclick="history.back()" aria-label="Volver">←</button><h1>🧾 Boleta de ${esc(c.name)}</h1></header>
+  <main class="acc">
+    <img id="boImg" class="boleta-img" alt="Boleta de ${esc(c.name)}">
+    <button class="act pay" onclick="shareBoleta('${c.id}')">📤 Compartir por WhatsApp</button>
+    <button class="act part" onclick="downloadBoleta('${c.id}')">📥 Descargar imagen</button>
+  </main>`;
+}
+function fillBoleta(c) {
+  boletaBlob = null;
+  drawBoleta(c).toBlob(b => {
+    boletaBlob = b;
+    if (boletaURL) URL.revokeObjectURL(boletaURL);
+    boletaURL = URL.createObjectURL(b);
+    const img = $('#boImg'); if (img) img.src = boletaURL;
+  }, 'image/png');
+}
+function shareBoleta(cid) {
+  const c = getC(cid);
+  if (!boletaBlob) return;
+  const file = new File([boletaBlob], boletaFile(c), {type: 'image/png'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    navigator.share({files: [file]}).catch(() => {});   // abre el menú del celular: eliges WhatsApp y el contacto
+  } else {
+    downloadBoleta(cid);
+    toast('📥 Imagen descargada: envíala desde WhatsApp');
+  }
+}
+function downloadBoleta(cid) {
+  if (!boletaURL) return;
+  const a = document.createElement('a');
+  a.href = boletaURL; a.download = boletaFile(getC(cid)); a.click();
+}
+// Dibuja la boleta en un lienzo (canvas) y la recorta a su altura real.
+function drawBoleta(c) {
+  const W = 720, P = 44, F = 'system-ui,-apple-system,Roboto,"Segoe UI",sans-serif';
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = 8000;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, cv.height);
+  let y = 0;
+  const font = (px, bold) => x.font = `${bold ? 800 : 400} ${px}px ${F}`;
+  const txt = (t, px, o = {}) => {
+    font(px, o.bold); x.fillStyle = o.color || '#222'; x.textAlign = o.align || 'left'; x.textBaseline = 'top';
+    x.fillText(t, o.x != null ? o.x : o.align === 'center' ? W / 2 : o.align === 'right' ? W - P : P, y);
+  };
+  const rule = () => { x.strokeStyle = '#aaa'; x.lineWidth = 2; x.setLineDash([12, 8]); x.beginPath(); x.moveTo(P, y); x.lineTo(W - P, y); x.stroke(); x.setLineDash([]); };
+  const wrap = (t, px, maxW) => {
+    font(px); const out = []; let cur = '';
+    t.split(' ').forEach(w => { const tt = cur ? cur + ' ' + w : w; if (x.measureText(tt).width > maxW && cur) { out.push(cur); cur = w; } else cur = tt; });
+    if (cur) out.push(cur); return out;
+  };
+  const box = (h, color) => { x.fillStyle = color; x.beginPath(); x.roundRect ? x.roundRect(P, y, W - 2 * P, h, 22) : x.rect(P, y, W - 2 * P, h); x.fill(); };
+
+  const b = balance(c), paid = sumPaid(c), today = todayKey();
+  const days = [...new Set(c.items.map(itemDay))].sort();
+  x.fillStyle = '#1f6f5c'; x.fillRect(0, 0, W, 14);
+  y = 44;  txt('🏪 ' + (db.shopName || 'Bodega'), 44, {bold: true, align: 'center'});
+  y += 64; txt('CUENTA DE ' + c.name.toUpperCase(), 34, {bold: true, align: 'center', color: '#1f6f5c'});
+  y += 48; txt('al ' + dayLong(today).replace(/^./, ch => ch.toLowerCase()) + ' de ' + today.slice(0, 4), 24, {align: 'center', color: '#666'});
+  y += 50; rule(); y += 26;
+
+  days.forEach(d => {
+    const its = c.items.filter(i => itemDay(i) === d);
+    txt('📅 ' + dayLong(d), 28, {bold: true, color: '#1f6f5c'}); y += 44;
+    groupItems(its).forEach(g => {
+      const amt = money(g.n * g.price); font(26); const aw = x.measureText(amt).width;
+      wrap(`${g.n} × ${g.name}`, 26, W - 2 * P - aw - 40).forEach((l, i) => {
+        txt(l, 26, {x: P + 12}); if (i === 0) txt(amt, 26, {align: 'right'}); y += 36;
+      });
+      if (g.n > 1) { txt(`${money(g.price)} c/u`, 20, {x: P + 52, color: '#888'}); y += 28; }
+    });
+    y += 4; txt('Subtotal ' + money(sumOf(its)), 23, {bold: true, align: 'right', color: '#666'}); y += 46;
+  });
+  rule(); y += 26;
+  txt('Total fiado', 28); txt(money(sumItems(c)), 28, {bold: true, align: 'right'}); y += 44;
+  if (paid > 0) { txt('Ya pagó', 28); txt('− ' + money(paid), 28, {bold: true, align: 'right', color: '#2c6b3a'}); y += 44; }
+  y += 10; box(130, '#8a1c1c');
+  y += 20; txt('TOTAL A PAGAR', 26, {bold: true, align: 'center', color: '#fff'});
+  y += 38; txt(money(Math.max(b, 0)), 56, {bold: true, align: 'center', color: '#fff'});
+  y += 100; txt('¡Gracias por su preferencia! 🙏', 24, {align: 'center', color: '#666'});
+  y += 50; x.fillStyle = '#1f6f5c'; x.fillRect(0, y, W, 14); y += 14;
+
+  const out = document.createElement('canvas'); out.width = W; out.height = y;
+  out.getContext('2d').drawImage(cv, 0, 0);
+  return out;
+}
+
+function addCustomer() {
+  const name = $('#newName').value.trim();
+  if (!name) return;
+  db.customers.push({id: uid(), name, color: COLORS[db.customers.length % COLORS.length], items: [], payments: []});
+  save(); render(); toast(`👤 ${esc(name)} agregado`);
+}
+function renameCustomer(id) {
+  const c = getC(id), n = prompt('Nuevo nombre', c.name);
+  if (n && n.trim()) { c.name = n.trim(); save(); render(); }
+}
+function deleteCustomer(id) {
+  const c = getC(id), b = balance(c);
+  confirmBox(`¿Borrar a <b>${esc(c.name)}</b>?${b > 0 ? `<br>⚠️ Todavía debe ${money(b)}` : ''}`, () => {
+    db.customers = db.customers.filter(x => x.id !== id); save(); render();
+  });
+}
+function updProd(id, field, val) {
+  const p = db.products.find(x => x.id === id);
+  if (field === 'price') { const c = Math.round(parseFloat(String(val).replace(',', '.')) * 100); if (c >= 0) p.price = c; }
+  else if (field === 'pres') p.pres = String(val).trim();
+  else if (String(val).trim()) p[field] = String(val).trim();
+  save(); render();
+}
+function moveProd(i, d) {
+  const j = i + d; if (j < 0) return;
+  [db.products[i], db.products[j]] = [db.products[j], db.products[i]]; save(); render();
+}
+function addProd() { db.products.push({id: uid(), emoji: '📦', name: 'Nuevo', price: 100}); save(); render(); scrollTo(0, document.body.scrollHeight); }
+function deleteProd(id) {
+  const p = db.products.find(x => x.id === id);
+  confirmBox(`¿Borrar el producto <b>${esc(p.emoji)} ${esc(p.name)}</b>?<br><small>Lo ya anotado no se borra.</small>`, () => {
+    db.products = db.products.filter(x => x.id !== id); save(); render();
+  });
+}
+/* Fotos: se recortan cuadradas y se achican para no llenar la memoria del teléfono */
+let photoFor = null;
+function pickPhoto(id) { photoFor = id; $('#photoIn').value = ''; $('#photoIn').click(); }
+function setPhoto(file) {
+  const p = db.products.find(x => x.id === photoFor);
+  if (!file || !p) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const S = 240, cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    cv.width = cv.height = S;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, S, S);
+    const m = Math.min(img.width, img.height);
+    ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+    URL.revokeObjectURL(url);
+    const old = p.img;
+    p.img = cv.toDataURL('image/jpeg', 0.8);
+    if (save()) { render(); toast('📷 Foto puesta'); } else { p.img = old; }
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('No se pudo leer esa imagen'); };
+  img.src = url;
+}
+function removePhoto(id) {
+  const p = db.products.find(x => x.id === id);
+  delete p.img; save(); render();
+}
+function changePin() {
+  keypad('Nueva clave (4 números)', {mask: true}, v => {
+    if (!/^\d{4,8}$/.test(v)) { toast('Debe tener 4 números o más'); return; }
+    db.pin = v; save(); render(); toast('🔒 Clave cambiada');
+  });
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'fiado-copia-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importData(file) {
+  if (!file) return;
+  file.text().then(t => {
+    const d = JSON.parse(t);
+    if (!d.customers || !d.products) throw new Error();
+    confirmBox('¿Reemplazar todo con esta copia?', () => { db = d; save(); render(); toast('💾 Copia cargada'); });
+  }).catch(() => toast('Ese archivo no es una copia válida'));
+}
+
+/* ---------- Teclado numérico grande, confirmaciones y avisos ---------- */
+function showModal(html) { const m = $('#modal'); m.innerHTML = html; m.className = 'show'; }
+function closeModal() { const m = $('#modal'); m.className = ''; m.innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+function keypad(title, opts, cb) {
+  let v = '';
+  const keys = ['1','2','3','4','5','6','7','8','9', opts.dot ? '.' : '', '0', '⌫'];
+  showModal(`<div class="box"><h2>${title}</h2><div class="kd" id="kd"></div>
+    <div class="kp">${keys.map(k => k ? `<button data-k="${k}">${k}</button>` : '<span></span>').join('')}</div>
+    <div class="row2"><button class="no" id="kc">Cancelar</button><button class="yes" id="ko">Listo</button></div></div>`);
+  const show = () => $('#kd').textContent = opts.mask ? ('•'.repeat(v.length) || ' ') : (opts.prefix || '') + (v || '0');
+  show();
+  document.querySelectorAll('.kp button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === '⌫') v = v.slice(0, -1);
+    else if (k === '.') { if (!v.includes('.')) v = (v || '0') + '.'; }
+    else if (v.includes('.') && v.split('.')[1].length >= 2) return;
+    else if (v.length < 8) v += k;
+    show();
+  });
+  $('#kc').onclick = closeModal;
+  $('#ko').onclick = () => { closeModal(); cb(v); };
+}
+function confirmBox(html, onYes) {
+  showModal(`<div class="box"><p>${html}</p><div class="row2"><button class="no" id="cn">No</button><button class="yes" id="cy">Sí</button></div></div>`);
+  $('#cn').onclick = closeModal;
+  $('#cy').onclick = () => { closeModal(); onYes(); };
+}
+let toastTimer;
+function toast(html, undo) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${html}</span>${undo ? '<button id="undo">↩ Deshacer</button>' : ''}`;
+  t.className = 'show';
+  if (undo) $('#undo').onclick = () => { undo(); t.className = ''; };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = '', undo ? 4000 : 2200);
+}
+
+/* ---------- Arranque ---------- */
+render();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
